@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" version="1.0" class="in-text">
+  <info>
+    <title>Glotta (author-date, custom)</title>
+    <id>https://github.com/YOUR_USERNAME/glotta-style/glotta.csl</id>
+    <link href="https://github.com/YOUR_USERNAME/glotta-style/glotta.csl" rel="self"/>
+    <author><name>Custom Glotta style</name></author>
+    <category citation-format="author-date"/>
+    <category field="linguistics"/>
+    <updated>2025-12-10T00:00:00+00:00</updated>
+  </info>
+
+  <!-- NAME FORM: initials, all name parts used for sorting -->
+  <macro name="author-names">
+    <names variable="author" delimiter=", ">
+      <name name-as-sort-order="all" initialize-with=". " and="text"/>
+    </names>
+  </macro>
+
+  <!-- EDITOR NAMES (initials) -->
+  <macro name="editor-names">
+    <names variable="editor" delimiter=", ">
+      <name name-as-sort-order="all" initialize-with=". " and="text"/>
+    </names>
+  </macro>
+
+  <!-- YEAR in parentheses -->
+  <macro name="year-paren">
+    <date variable="issued" prefix=" (" suffix=")">
+      <date-part name="year"/>
+    </date>
+  </macro>
+
+  <!-- ARTICLE / CHAPTER TITLE FORMATTING -->
+  <macro name="article-title">
+    <text variable="title" quotes="true"/>
+  </macro>
+  <macro name="book-title">
+    <text variable="title" font-style="italic"/>
+  </macro>
+
+  <!-- JOURNAL TITLE: prefer container-title-short (user-provided abbrev) else container-title -->
+  <macro name="journal-title">
+    <choose>
+      <if variable="container-title-short">
+        <text variable="container-title-short" font-style="italic"/>
+      </if>
+      <else>
+        <text variable="container-title" font-style="italic"/>
+      </else>
+    </choose>
+  </macro>
+
+  <!-- CITATION (in-text) : standard author-year with optional locator -->
+  <citation>
+    <layout prefix="(" suffix=")" delimiter="; ">
+      <group delimiter=" ">
+        <names variable="author">
+          <name form="short" initialize-with=". " name-as-sort-order="all"/>
+        </names>
+        <date variable="issued">
+          <date-part name="year"/>
+        </date>
+      </group>
+      <text variable="locator" prefix=":"/>
+    </layout>
+  </citation>
+
+  <!-- BIBLIOGRAPHY -->
+  <bibliography et-al-min="4" et-al-use-first="3" second-field-align="flush" line-spacing="1" hanging-indent="true" entry-spacing="0">
+    <sort>
+      <key variable="author"/>
+      <key variable="title"/>
+      <key macro="year-paren"/>
+    </sort>
+
+    <layout>
+      <!-- general pattern: Author (year). <rest>. -->
+      <group delimiter=". ">
+        <!-- names + (year) -->
+        <group delimiter=" ">
+          <text macro="author-names"/>
+          <text macro="year-paren"/>
+        </group>
+
+        <!-- choose type-specific rendering -->
+        <choose>
+
+          <!-- BOOK / MONOGRAPH -->
+          <if type="book">
+            <group>
+              <text macro="book-title"/>
+              <!-- edition, if present -->
+              <text variable="edition" prefix=" " suffix=""/>
+              <!-- place only (no publisher) -->
+              <text variable="publisher-place" prefix=" " />
+            </group>
+          </if>
+
+          <!-- CHAPTER IN EDITED VOLUME -->
+          <else-if type="chapter">
+            <group>
+              <text macro="article-title"/>
+              <text prefix=" " value="in:"/>
+              <text macro="editor-names" prefix=" "/>
+              <text variable="editor" form="short" prefix=" (" suffix=")"/>
+              <text variable="container-title" font-style="italic" prefix=", "/>
+              <!-- place, pages (comma before pages) -->
+              <group delimiter=", ">
+                <text variable="publisher-place"/>
+                <text variable="page"/>
+              </group>
+            </group>
+          </else-if>
+
+          <!-- JOURNAL ARTICLE -->
+          <else-if type="article-journal">
+            <group>
+              <text macro="article-title"/>
+              <group delimiter=" ">
+                <text macro="journal-title" />
+                <text variable="volume" prefix=" " />
+                <!-- colon before pages -->
+                <text variable="page" prefix=":"/>
+              </group>
+            </group>
+          </else-if>
+
+          <!-- REPORTS, PROCEEDINGS, ETC. -->
+          <else-if type="paper-conference">
+            <group>
+              <text macro="article-title"/>
+              <text variable="container-title" font-style="italic" prefix=" " />
+              <group delimiter=", ">
+                <text variable="publisher-place"/>
+                <text variable="page"/>
+              </group>
+            </group>
+          </else-if>
+
+          <!-- WEB / ONLINE RESOURCE -->
+          <else-if type="webpage">
+            <group>
+              <text macro="book-title"/>
+              <text variable="publisher-place"/>
+              <text variable="URL" prefix=" Available: "/>
+              <text variable="accessed" prefix=" [cited " suffix="]"/>
+            </group>
+          </else-if>
+
+          <!-- DEFAULT -->
+          <else>
+            <text variable="title"/>
+          </else>
+
+        </choose>
+
+        <!-- DOI or URL (if present) -->
+        <group delimiter=" ">
+          <text variable="DOI" prefix=" doi:"/>
+          <text variable="URL" prefix=" Available: "/>
+        </group>
+
+      </group>
+      <text value="."/>
+    </layout>
+  </bibliography>
+</style>
